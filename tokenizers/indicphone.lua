@@ -404,6 +404,11 @@ local function transliterate_roman(text, script)
                     for i = after_c and 2 or 1, #vowels[sub], 2 do
                         choices[#choices+1] = vowels[sub][i]
                     end
+                    -- Romanised Hindi often writes a single 'a' for ा (kya, mera, raj).
+                    -- A word-final 'a' after a consonant is usually ा, so try it first there.
+                    if sub == "a" and after_c and script == "devanagari" then
+                        choices = (pos + len - 1 == #t) and {c(0x3E), ""} or {"", c(0x3E)}
+                    end
                     variants = expand_variants(variants, choices)
                     after_c, pos, matched = false, pos + len, true
                     break
