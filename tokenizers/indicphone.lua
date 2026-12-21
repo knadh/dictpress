@@ -371,6 +371,10 @@ local function transliterate_roman(text, script)
         e={c(0x0F), c(0x47), c(0x0E), c(0x46)}, ai={c(0x10), c(0x48)},
         o={c(0x13), c(0x4B), c(0x12), c(0x4A)}, au={c(0x14), au_matra}, ou={c(0x14), au_matra},
     }
+    -- Hindi has no short e/o (ऎ ॆ ऒ ॊ), so romanised 'e'/'o' only yield the long forms.
+    if script == "devanagari" then
+        vowels.e, vowels.o = {c(0x0F), c(0x47)}, {c(0x13), c(0x4B)}
+    end
     local lens = {4, 3, 2, 1}
     local t = string_gsub(text, "[NLRTD]", RETROFLEX_MAP)
     t = string_lower(t)
