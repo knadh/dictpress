@@ -7,7 +7,7 @@
 local config = { num_keys = 2 }
 
 local table_concat = table.concat
-local string_sub, string_gsub, string_lower = string.sub, string.gsub, string.lower
+local string_sub, string_gsub, string_lower, string_find = string.sub, string.gsub, string.lower, string.find
 local math_floor = math.floor
 local utf8 = utf8 or require("utf8")
 
@@ -392,6 +392,11 @@ local function transliterate_roman(text, script)
                 end
                 if consonants[sub] then
                     if sub == "m" and pos + len - 1 == #t then
+                        variants = expand_variants(variants, {anusvara, consonants[sub][1]})
+                    elseif sub == "n" and script == "devanagari" and pos == #t
+                        and (string_find(t, "[^eo][eo]n$") or string_find(t, "ain$")) then
+                        -- A word-final 'n' after o or e is usually the nasal ending ं in
+                        -- Hindi (kyon, dukhon, kitaben), as in the everyday main and hain.
                         variants = expand_variants(variants, {anusvara, consonants[sub][1]})
                     else
                         variants = expand_variants(variants, consonants[sub])
